@@ -14,6 +14,8 @@ BEIR datasets: SciFact (5K docs, scientific claims) and FiQA (57K docs, financia
 - **Hybrid isn't a free win.** Equal-weight RRF helped on SciFact (nDCG@10 0.719 vs 0.708
   vector-only) and hurt on FiQA (0.353 vs 0.393), where BM25 is weak (0.248). Tuning the BM25
   weight only brought FiQA level (0.396). Summing scores in one request was the worst hybrid on both.
+  A paired bootstrap shows the FiQA loss is real, but the SciFact gain from equal-weight hybrid is
+  within the noise; only tuned hybrid clearly beats vector-only on SciFact.
 - **Not the hardware, not (only) the model.** Exact vector search scored 0.400 on FiQA, so HNSW
   wasn't hiding results. Across five embedding models (bge small/base/large, e5 base/large),
   equal-weight hybrid always lost to vector-only on FiQA; tuned hybrid tied with bge and won by
@@ -37,6 +39,7 @@ Full results:
 | [`results/FAIR_LOAD.md`](results/FAIR_LOAD.md) | Load test with an equal CPU budget per design |
 | [`results/MODELS.md`](results/MODELS.md) | Five embedding models: quality and cost |
 | `results/fusion_check_*.json` | Exact vs HNSW search, BM25 weight sweep |
+| `results/significance_*.json` | Paired-bootstrap 95% confidence intervals for hybrid minus vector-only |
 | [`posts/`](posts) | LinkedIn drafts and the scripts behind their charts |
 
 The "chat estimate" columns in the reports are the latency estimates an AI assistant gave before
@@ -101,6 +104,7 @@ uv run python -m bench.fair_load --budgets 2,4 --repeats 2 --datasets scifact,fi
 uv run python -m bench.fair_report                          # -> results/FAIR_LOAD.md
 uv run python -m bench.model_sweep --dataset fiqa --model bge-large-en-v1.5   # model in models/<name>
 uv run python -m bench.model_report                         # -> results/MODELS.md
+uv run python -m bench.significance --dataset fiqa --models bge-small-en-v1.5,e5-large-v2   # bootstrap CIs
 ```
 
 The bigger models are downloaded the same way as in `run.sh` (from `BAAI/bge-*-en-v1.5` and

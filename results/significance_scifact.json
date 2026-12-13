@@ -1,0 +1,154 @@
+{
+  "dataset": "scifact",
+  "queries": 300,
+  "resamples": 10000,
+  "models": {
+    "bge-small-en-v1.5": {
+      "best_weight": "hybrid_rrf_w0.3",
+      "mean": {
+        "bm25": 0.652909365552062,
+        "vector": 0.7075888276970026,
+        "hybrid_equal": 0.7192366026796191,
+        "hybrid_best": 0.7288302858287204
+      },
+      "ci95": {
+        "bm25": [
+          0.6086041677034195,
+          0.697410181713193
+        ],
+        "vector": [
+          0.6638478825048721,
+          0.7508030791759953
+        ],
+        "hybrid_equal": [
+          0.6781734994680547,
+          0.7594065135072519
+        ],
+        "hybrid_best": [
+          0.6869617129673897,
+          0.7697037770246545
+        ]
+      },
+      "diff_vs_vector": {
+        "hybrid_equal": {
+          "mean": 0.011647774982616573,
+          "ci95": [
+            -0.013000547371861695,
+            0.03605615046219305
+          ],
+          "share_of_resamples_above_zero": 0.8139,
+          "queries_better": 56,
+          "queries_worse": 51
+        },
+        "hybrid_best": {
+          "mean": 0.021241458131717895,
+          "ci95": [
+            0.004711110690269499,
+            0.03811296718958552
+          ],
+          "share_of_resamples_above_zero": 0.9935,
+          "queries_better": 49,
+          "queries_worse": 26
+        }
+      }
+    },
+    "bge-base-en-v1.5": {
+      "best_weight": "hybrid_rrf_w0.1",
+      "mean": {
+        "bm25": 0.652909365552062,
+        "vector": 0.7457265081941009,
+        "hybrid_equal": 0.7367276623957179,
+        "hybrid_best": 0.7625081202580454
+      },
+      "ci95": {
+        "bm25": [
+          0.6086041677034195,
+          0.697410181713193
+        ],
+        "vector": [
+          0.7050693632712917,
+          0.7853663095415258
+        ],
+        "hybrid_equal": [
+          0.696983556133894,
+          0.775848999698525
+        ],
+        "hybrid_best": [
+          0.7225035783224433,
+          0.8006443283771894
+        ]
+      },
+      "diff_vs_vector": {
+        "hybrid_equal": {
+          "mean": -0.008998845798383052,
+          "ci95": [
+            -0.03147175242771884,
+            0.012892158926710466
+          ],
+          "share_of_resamples_above_zero": 0.2107,
+          "queries_better": 54,
+          "queries_worse": 55
+        },
+        "hybrid_best": {
+          "mean": 0.01678161206394452,
+          "ci95": [
+            0.0063881696400202425,
+            0.027692689033473637
+          ],
+          "share_of_resamples_above_zero": 0.9995,
+          "queries_better": 39,
+          "queries_worse": 13
+        }
+      }
+    },
+    "bge-large-en-v1.5": {
+      "best_weight": "hybrid_rrf_w0.2",
+      "mean": {
+        "bm25": 0.652909365552062,
+        "vector": 0.7398269599015986,
+        "hybrid_equal": 0.7422734441978572,
+        "hybrid_best": 0.7615905380146611
+      },
+      "ci95": {
+        "bm25": [
+          0.6086041677034195,
+          0.697410181713193
+        ],
+        "vector": [
+          0.6984755923304329,
+          0.7801548764916535
+        ],
+        "hybrid_equal": [
+          0.7015918591868456,
+          0.7809276393389865
+        ],
+        "hybrid_best": [
+          0.7217397375848581,
+          0.800401183563638
+        ]
+      },
+      "diff_vs_vector": {
+        "hybrid_equal": {
+          "mean": 0.0024464842962585863,
+          "ci95": [
+            -0.021360735421445457,
+            0.026724442059926228
+          ],
+          "share_of_resamples_above_zero": 0.5695,
+          "queries_better": 52,
+          "queries_worse": 52
+        },
+        "hybrid_best": {
+          "mean": 0.021763578113062475,
+          "ci95": [
+            0.008518143906257773,
+            0.03558174484136889
+          ],
+          "share_of_resamples_above_zero": 0.9995,
+          "queries_better": 46,
+          "queries_worse": 19
+        }
+      }
+    }
+  }
+}
