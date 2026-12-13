@@ -1,0 +1,45 @@
+{
+  "dataset": "fiqa",
+  "environment": {
+    "machine": "Apple M1",
+    "host_cpus": 8,
+    "host_ram_gb": 16.0,
+    "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
+    "embed_model": "models/bge-small-en-v1.5",
+    "rerank_model": "models/ms-marco-MiniLM-L-6-v2",
+    "device": "cpu",
+    "python": "3.12.13",
+    "timestamp": "2026-12-10T22:18:25+0530",
+    "elasticsearch": "9.5.7",
+    "qdrant": "1.20.3"
+  },
+  "docs": 57638,
+  "chunks": 63725,
+  "tokens": 10483795,
+  "dims": 384,
+  "embed_batch": 64,
+  "es_bulk_errors": 0,
+  "stages_s": {
+    "parse": 0.19053387500025565,
+    "chunk": 22.686673917000007,
+    "embed": 1796.3704179159977,
+    "es_bulk": 19.977687208000134,
+    "es_refresh": 0.6502146669990907,
+    "qdrant_upsert": 12.358625625001878,
+    "qdrant_index_build": 30.207188917000167,
+    "es_forcemerge": 13.574208082998666
+  },
+  "throughput": {
+    "chunk_docs_per_s": 2540.6104134467064,
+    "embed_chunks_per_s": 35.47430939879791,
+    "embed_tokens_per_s": 5836.098666199616,
+    "es_bulk_chunks_per_s": 3189.8086768763255,
+    "qdrant_upsert_chunks_per_s": 5156.317695317381
+  },
+  "sizes": {
+    "raw_vectors_mb": 93.34716796875,
+    "es_index_mb": 140.70908737182617,
+    "qdrant_indexed_vectors": 63725
+  },
+  "device": "cpu"
+}

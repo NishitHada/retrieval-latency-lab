@@ -1,0 +1,15 @@
+[project]
+name = "retrieval-latency-lab"
+version = "0.1.0"
+description = "Measure real latency, quality and freshness of five retrieval architectures"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "elasticsearch>=9,<10",
+  "qdrant-client>=1.15",
+  "sentence-transformers>=3.0",
+  "confluent-kafka>=2.5",
+  "numpy",
+  "pyarrow",
+  "torch>=2.6,<2.9",  # newer builds crash or return NaN on macOS 14 (M1)
+  "tqdm",
+]
