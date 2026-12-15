@@ -20,27 +20,29 @@ RRF hybrid gives keyword and vector results an equal vote. When keyword search i
 
 Tuning the weights (keyword vote 0.1–1.5x) didn't save it: the best hybrid only matched vector-only on finance (0.396 vs 0.393). On science, tuning pushed hybrid to a real gain: 0.729 vs 0.708.
 
-The reranker flipped the same way: it scored 0.695 on science, below hybrid, and 0.371 on finance, above hybrid but still below vector-only. It also took 1.3–1.7 s per query on CPU, against about 5 ms for search.
+A reranker didn't beat vector-only on either, and took 1.3–1.7 s per query on CPU, against about 5 ms for search.
 
-Two more things I didn't expect:
+Then a gap I'd missed: both datasets are full sentences. Real users also type exact codes: product SKUs, error codes, form numbers.
 
-• Search wasn't the slow part. Retrieval took under 8 ms (median). Query embedding took longer; document embedding was 95% of ingestion time.
+So I searched for 300 codes that each appear in one document. Right document in the top 10:
+→ Keyword: 81% on finance, 97% on science
+→ Vector only: 11% / 40%
+→ Hybrid tuned on the questions: 11% / 50%
+→ Equal-weight hybrid: 78% / 94%
 
-• Elasticsearch's built-in hybrid needs a paid license. The free option, adding the two scores, was the worst hybrid on both datasets.
+The weight that was best for questions made hybrid almost as blind to codes as vector search. A bigger model didn't fix it.
 
-My takeaway: hybrid search is a hypothesis, not a default. Label a few hundred queries from your own data and measure before adding moving parts.
+My takeaway: hybrid search is a hypothesis, not a default. Label a few hundred queries from your own data, including the lookups your users type, and measure.
 
 "But it's a laptop, with a small model." So I tested both.
 
-With the same model and index configuration, hardware changes latency far more than relevance. Even exact vector search (no index shortcuts) scored 0.400 on finance.
+Hardware changes latency far more than relevance.
 
 Then I tried embedding models 3x and 10x bigger than my 33M one. On finance, the largest lifted vector-only from 0.393 to 0.443. The best hybrid only tied it, with keywords at a tenth of a vote. A second model family, e5, changed the picture: tuned hybrid beat vector-only by about 0.01. Equal-weight hybrid still scored lower, clearly so with 4 of 5 models. On science, a lightly weighted hybrid kept its small edge at every size (0.762 vs 0.740).
 
-The bigger model has a cost: 110 ms to embed each query on CPU (55 ms on GPU), vs 13 ms for the small one. Search time barely moved (6 to 9 ms).
-
 To tell real gaps from luck, I bootstrapped the test queries: the finance loss is real; small gaps like 0.719 vs 0.708 are not.
 
-Caveats: two general-purpose model families, an off-the-shelf reranker, two datasets. A finance-tuned model could still change the outcome. The ranking can flip, so measure on your own data.
+Caveats: two general-purpose model families, two datasets, and the code test is the best case for keywords by design. Measure on your own data.
 
 Has hybrid search actually beaten vector-only on your data, or did you add it because everyone said to?
 

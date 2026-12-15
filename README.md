@@ -20,6 +20,13 @@ BEIR datasets: SciFact (5K docs, scientific claims) and FiQA (57K docs, financia
   wasn't hiding results. Across five embedding models (bge small/base/large, e5 base/large),
   equal-weight hybrid always lost to vector-only on FiQA; tuned hybrid tied with bge and won by
   about 0.01 with e5. bge-large lifted vector-only to 0.443, the biggest gain found.
+- **Vector search mostly can't find exact codes.** For 300 identifier-like tokens per dataset that
+  each occur in one document (`1099-S`, `BRCA1`, ...), the right document was in the top 10 for
+  81% / 97% of searches with BM25 (FiQA / SciFact), 11% / 41% with vector-only (bge-large), and
+  12% / 46% with hybrid at the BM25 weight tuned on the natural-language queries. Equal weights
+  recovered 78% / 94%. Test queries that merely mention an identifier (EIN, 401k) did not need more
+  BM25 weight. Routing short lookups to equal weights fixed bare codes without hurting questions,
+  but missed codes wrapped in a sentence.
 - **The database was the cheapest stage.** Search p50 was 4-9 ms. Query embedding took 12 ms
   (bge-small, CPU) to 107 ms (bge-large, CPU), the cross-encoder took 1.3-1.7 s for 50 candidates,
   and corpus embedding was 95% of ingestion time.
@@ -40,6 +47,7 @@ Full results:
 | [`results/MODELS.md`](results/MODELS.md) | Five embedding models: quality and cost |
 | `results/fusion_check_*.json` | Exact vs HNSW search, BM25 weight sweep |
 | `results/significance_*.json` | Paired-bootstrap 95% confidence intervals for hybrid minus vector-only |
+| [`results/EXACT_MATCH.md`](results/EXACT_MATCH.md) | Exact-identifier tests: known-item code lookups and identifier queries |
 | [`posts/`](posts) | LinkedIn drafts and the scripts behind their charts |
 
 The "chat estimate" columns in the reports are the latency estimates an AI assistant gave before
@@ -105,6 +113,8 @@ uv run python -m bench.fair_report                          # -> results/FAIR_LO
 uv run python -m bench.model_sweep --dataset fiqa --model bge-large-en-v1.5   # model in models/<name>
 uv run python -m bench.model_report                         # -> results/MODELS.md
 uv run python -m bench.significance --dataset fiqa --models bge-small-en-v1.5,e5-large-v2   # bootstrap CIs
+uv run python -m bench.exact_match --dataset fiqa --models bge-small-en-v1.5,bge-large-en-v1.5   # exact codes
+uv run python -m bench.exact_match_report                   # -> results/EXACT_MATCH.md
 ```
 
 The bigger models are downloaded the same way as in `run.sh` (from `BAAI/bge-*-en-v1.5` and

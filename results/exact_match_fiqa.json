@@ -1,0 +1,732 @@
+{
+  "dataset": "fiqa",
+  "test_lookup_style_queries": 3,
+  "known_item_candidates": 4104,
+  "known_items": 300,
+  "known_item_examples": [
+    "06N",
+    "0CDsQ6AEwAA",
+    "1-G",
+    "1040NR/NR-EZ",
+    "1099-S",
+    "10E43",
+    "15-A",
+    "1MDB",
+    "1XN",
+    "2000/35/EC",
+    "2021I",
+    "2F4",
+    "2Q13",
+    "33CL",
+    "38MPG",
+    "3eyJIbSgdSE",
+    "4.6.DXY",
+    "40MPG",
+    "4qmHbqfhREVrEkzy.99",
+    "6003.A",
+    "7Ctopnews",
+    "9e4X1Tnjnp4J",
+    "A-12",
+    "A/S/L",
+    "A123",
+    "AAMANI",
+    "AAMR",
+    "AC20-37E",
+    "ACAT",
+    "ACID",
+    "ACTIVE",
+    "AED249.00",
+    "AFG",
+    "ANET",
+    "AS-IS",
+    "ASSUME",
+    "ATARI",
+    "AWFUL",
+    "AXA",
+    "April1"
+  ],
+  "test_queries": 648,
+  "test_identifier_queries": 146,
+  "test_identifier_examples": [
+    "Can I send a money order from USPS as a business?",
+    "1 EIN doing business under multiple business names",
+    "401k Transfer After Business Closure",
+    "Do I need a new EIN since I am hiring employees for my LLC?",
+    "financial institution wants share member break down for single member LLC",
+    "Sole proprietorship or LLC?",
+    "Where to request ACH Direct DEBIT of funds from MY OWN personal bank account?",
+    "Employer options when setting up 401k for employees",
+    "Should a retail trader bother about reading SEC filings",
+    "Accidentally opened a year term CD account, then realized I need the money sooner. What to do?",
+    "Beyond RRSP deductions, how does a high income earner save on taxes?",
+    "what would you do with $100K saving?",
+    "Can I open a bank account in the US remotely? Will I pay taxes for the money on it?",
+    "Capital improvement and depreciation in restaurant LLC",
+    "California tells me I didn't file documents for an LLC that isn't mine. What do I do?",
+    "How do I set up Quickbooks for a small property rental company that holds its properties in separate LLC's?",
+    "How can I determine if a FHA loan refinance offer is from a reputable lender",
+    "Is freelance income earned by a U.S. citizen while living abroad subject to state income tax?",
+    "How can I withdraw money from my LLC?",
+    "What are the consequences of IRS \u201creclassification\u201d on both employer and employee?"
+  ],
+  "models": {
+    "bge-small-en-v1.5": {
+      "tuned_weight": 0.1,
+      "test": {
+        "all": {
+          "n": 648,
+          "ndcg@10": {
+            "bm25": 0.24828517771331918,
+            "vector": 0.3932818191438057,
+            "hybrid_equal": 0.35281727703808136,
+            "hybrid_tuned": 0.39562470335474587,
+            "router": 0.3886036615392329,
+            "router_lookup": 0.3966779797071825
+          },
+          "recall@10": {
+            "bm25": 0.3134124491763381,
+            "vector": 0.4579917296352481,
+            "hybrid_equal": 0.4308090400682994,
+            "hybrid_tuned": 0.4620119421045347,
+            "router": 0.46406588096402906,
+            "router_lookup": 0.46278354704280633
+          },
+          "mrr@10": {
+            "bm25": 0.30516791593180487,
+            "vector": 0.47085354203409757,
+            "hybrid_equal": 0.4218774495394865,
+            "hybrid_tuned": 0.47151920438957484,
+            "router": 0.4646653929061336,
+            "router_lookup": 0.47275377229080934
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": -0.04046454210572433,
+              "ci95": [
+                -0.05745897483539422,
+                -0.023183940764165502
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.0023428842109402114,
+              "ci95": [
+                -0.004848541348295647,
+                0.009572790417605573
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": -0.007021041815512977,
+              "ci95": [
+                -0.01425770384139451,
+                -3.758813286311618e-06
+              ]
+            },
+            "router - vector": {
+              "mean": -0.004678157604572766,
+              "ci95": [
+                -0.015579166679462469,
+                0.00583175926752029
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.0010532763524365607,
+              "ci95": [
+                0.0,
+                0.003159829057309682
+              ]
+            }
+          }
+        },
+        "identifier": {
+          "n": 146,
+          "ndcg@10": {
+            "bm25": 0.3249228257301888,
+            "vector": 0.4379740979786002,
+            "hybrid_equal": 0.405184121564751,
+            "hybrid_tuned": 0.4363460057870277,
+            "router": 0.405184121564751,
+            "router_lookup": 0.44102082137866394
+          },
+          "recall@10": {
+            "bm25": 0.4117253750815394,
+            "vector": 0.5059686888454011,
+            "hybrid_equal": 0.5156555772994129,
+            "hybrid_tuned": 0.5065394651011089,
+            "router": 0.5156555772994129,
+            "router_lookup": 0.5099641226353555
+          },
+          "mrr@10": {
+            "bm25": 0.3613883452924549,
+            "vector": 0.4845183735594694,
+            "hybrid_equal": 0.45101652533159386,
+            "hybrid_tuned": 0.48143618177864744,
+            "router": 0.45101652533159386,
+            "router_lookup": 0.48691563383344205
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": -0.03278997641384923,
+              "ci95": [
+                -0.07169681908071722,
+                0.004855078062654469
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": -0.0016280921915724535,
+              "ci95": [
+                -0.01539500544124324,
+                0.011952187801524402
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": -0.031161884222276767,
+              "ci95": [
+                -0.06405032403207865,
+                0.0004862276042814756
+              ]
+            },
+            "router - vector": {
+              "mean": -0.03278997641384923,
+              "ci95": [
+                -0.07169681908071722,
+                0.004855078062654469
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.004674815591636242,
+              "ci95": [
+                0.0,
+                0.014024446774908725
+              ]
+            }
+          }
+        },
+        "no_identifier": {
+          "n": 502,
+          "ndcg@10": {
+            "bm25": 0.22599614064068385,
+            "vector": 0.3802836663352798,
+            "hybrid_equal": 0.33758707922753606,
+            "hybrid_tuned": 0.3837814560338034,
+            "router": 0.3837814560338034,
+            "router_lookup": 0.3837814560338034
+          },
+          "recall@10": {
+            "bm25": 0.28481944682143884,
+            "vector": 0.4440382713789088,
+            "hybrid_equal": 0.40613255712857305,
+            "hybrid_tuned": 0.44906170633262266,
+            "router": 0.44906170633262266,
+            "router_lookup": 0.44906170633262266
+          },
+          "mrr@10": {
+            "bm25": 0.28881695440460375,
+            "vector": 0.4668793081641687,
+            "hybrid_equal": 0.41340273825333584,
+            "hybrid_tuned": 0.4686349838740277,
+            "router": 0.4686349838740277,
+            "router_lookup": 0.4686349838740277
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": -0.04269658710774379,
+              "ci95": [
+                -0.062219151439939446,
+                -0.02397280931667874
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.0034977896985235765,
+              "ci95": [
+                -0.005104984015548833,
+                0.011914267300784797
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "router - vector": {
+              "mean": 0.0034977896985235765,
+              "ci95": [
+                -0.005104984015548833,
+                0.011914267300784797
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "known_item_bare": {
+        "all": {
+          "n": 300,
+          "ndcg@10": {
+            "bm25": 0.7334886106421894,
+            "vector": 0.07532143855819029,
+            "hybrid_equal": 0.686812382321642,
+            "hybrid_tuned": 0.09635001691834143,
+            "router": 0.686812382321642,
+            "router_lookup": 0.686812382321642
+          },
+          "recall@10": {
+            "bm25": 0.8066666666666666,
+            "vector": 0.11333333333333333,
+            "hybrid_equal": 0.7766666666666666,
+            "hybrid_tuned": 0.11333333333333333,
+            "router": 0.7766666666666666,
+            "router_lookup": 0.7766666666666666
+          },
+          "mrr@10": {
+            "bm25": 0.7100965608465608,
+            "vector": 0.06359656084656086,
+            "hybrid_equal": 0.6582486772486772,
+            "hybrid_tuned": 0.09086507936507936,
+            "router": 0.6582486772486772,
+            "router_lookup": 0.6582486772486772
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": 0.6114909437634517,
+              "ci95": [
+                0.5620021159874832,
+                0.660757214803492
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.021028578360151127,
+              "ci95": [
+                0.01055586392050593,
+                0.03340837393289228
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": 0.5904623654033007,
+              "ci95": [
+                0.5391575524482755,
+                0.6409593927093135
+              ]
+            },
+            "router - vector": {
+              "mean": 0.6114909437634517,
+              "ci95": [
+                0.5620021159874832,
+                0.660757214803492
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.5904623654033007,
+              "ci95": [
+                0.5391575524482755,
+                0.6409593927093135
+              ]
+            }
+          }
+        }
+      },
+      "known_item_question": {
+        "all": {
+          "n": 300,
+          "ndcg@10": {
+            "bm25": 0.5820691613703655,
+            "vector": 0.06157914925722229,
+            "hybrid_equal": 0.41189282502818564,
+            "hybrid_tuned": 0.08721649090423635,
+            "router": 0.41189282502818564,
+            "router_lookup": 0.08721649090423635
+          },
+          "recall@10": {
+            "bm25": 0.68,
+            "vector": 0.10333333333333333,
+            "hybrid_equal": 0.6266666666666667,
+            "hybrid_tuned": 0.11666666666666667,
+            "router": 0.6266666666666667,
+            "router_lookup": 0.11666666666666667
+          },
+          "mrr@10": {
+            "bm25": 0.5521283068783068,
+            "vector": 0.04866666666666666,
+            "hybrid_equal": 0.34235978835978836,
+            "hybrid_tuned": 0.0780595238095238,
+            "router": 0.34235978835978836,
+            "router_lookup": 0.0780595238095238
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": 0.3503136757709634,
+              "ci95": [
+                0.31142922391052674,
+                0.38965388251581395
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.025637341647014065,
+              "ci95": [
+                0.014421915973026967,
+                0.03806887537184316
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": 0.3246763341239493,
+              "ci95": [
+                0.28671751555374064,
+                0.364005354968666
+              ]
+            },
+            "router - vector": {
+              "mean": 0.3503136757709634,
+              "ci95": [
+                0.31142922391052674,
+                0.38965388251581395
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "bge-large-en-v1.5": {
+      "tuned_weight": 0.1,
+      "test": {
+        "all": {
+          "n": 648,
+          "ndcg@10": {
+            "bm25": 0.24828517771331918,
+            "vector": 0.44291590531361147,
+            "hybrid_equal": 0.3817994758373136,
+            "hybrid_tuned": 0.4428212927165875,
+            "router": 0.42887410214359806,
+            "router_lookup": 0.4436178777734288
+          },
+          "recall@10": {
+            "bm25": 0.3134124491763381,
+            "vector": 0.5088406834934612,
+            "hybrid_equal": 0.46990124073457407,
+            "hybrid_tuned": 0.5180954676325047,
+            "router": 0.5057975546401472,
+            "router_lookup": 0.5188670725707762
+          },
+          "mrr@10": {
+            "bm25": 0.30516791593180487,
+            "vector": 0.5274807711150304,
+            "hybrid_equal": 0.44960501175778955,
+            "hybrid_tuned": 0.5228333823241231,
+            "router": 0.5085219478737998,
+            "router_lookup": 0.5234506662747404
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": -0.06111642947629785,
+              "ci95": [
+                -0.07904450391746858,
+                -0.044294375175689224
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": -9.461259702404997e-05,
+              "ci95": [
+                -0.0077300566374045015,
+                0.007347396068341099
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": -0.01394719057298942,
+              "ci95": [
+                -0.02091478440211316,
+                -0.007229720774083543
+              ]
+            },
+            "router - vector": {
+              "mean": -0.01404180317001347,
+              "ci95": [
+                -0.025135304413325094,
+                -0.003428658417460697
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.0007965850568413936,
+              "ci95": [
+                0.0,
+                0.0023897551705241806
+              ]
+            }
+          }
+        },
+        "identifier": {
+          "n": 146,
+          "ndcg@10": {
+            "bm25": 0.3249228257301888,
+            "vector": 0.5047096166912846,
+            "hybrid_equal": 0.4344662026432248,
+            "hybrid_tuned": 0.4963688018986847,
+            "router": 0.4344662026432248,
+            "router_lookup": 0.49990433009617263
+          },
+          "recall@10": {
+            "bm25": 0.4117253750815394,
+            "vector": 0.5734996738421395,
+            "hybrid_equal": 0.5282778864970646,
+            "hybrid_tuned": 0.5828604044357469,
+            "router": 0.5282778864970646,
+            "router_lookup": 0.5862850619699935
+          },
+          "mrr@10": {
+            "bm25": 0.3613883452924549,
+            "vector": 0.5597494020439225,
+            "hybrid_equal": 0.4852223309415091,
+            "hybrid_tuned": 0.5487415742552729,
+            "router": 0.4852223309415091,
+            "router_lookup": 0.5514813002826702
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": -0.0702434140480597,
+              "ci95": [
+                -0.10607714160010305,
+                -0.03531538290678195
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": -0.008340814792599799,
+              "ci95": [
+                -0.023078389873042508,
+                0.006137383828885334
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": -0.06190259925545989,
+              "ci95": [
+                -0.09112775204989625,
+                -0.0331445833374574
+              ]
+            },
+            "router - vector": {
+              "mean": -0.0702434140480597,
+              "ci95": [
+                -0.10607714160010305,
+                -0.03531538290678195
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.003535528197487829,
+              "ci95": [
+                0.0,
+                0.010606584592463487
+              ]
+            }
+          }
+        },
+        "no_identifier": {
+          "n": 502,
+          "ndcg@10": {
+            "bm25": 0.22599614064068385,
+            "vector": 0.42494402909620066,
+            "hybrid_equal": 0.3664820612682638,
+            "hybrid_tuned": 0.42724771434888587,
+            "router": 0.42724771434888587,
+            "router_lookup": 0.42724771434888587
+          },
+          "recall@10": {
+            "bm25": 0.28481944682143884,
+            "vector": 0.49003547912910467,
+            "hybrid_equal": 0.4529231724450848,
+            "hybrid_tuned": 0.4992594501558645,
+            "router": 0.4992594501558645,
+            "router_lookup": 0.4992594501558645
+          },
+          "mrr@10": {
+            "bm25": 0.28881695440460375,
+            "vector": 0.5180958704863088,
+            "hybrid_equal": 0.43924618984379943,
+            "hybrid_tuned": 0.5152983304875736,
+            "router": 0.5152983304875736,
+            "router_lookup": 0.5152983304875736
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": -0.058461967827936834,
+              "ci95": [
+                -0.07882209427039465,
+                -0.03849715769733162
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.0023036852526852314,
+              "ci95": [
+                -0.006362427652853302,
+                0.011112987057355134
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "router - vector": {
+              "mean": 0.0023036852526852314,
+              "ci95": [
+                -0.006362427652853302,
+                0.011112987057355134
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "known_item_bare": {
+        "all": {
+          "n": 300,
+          "ndcg@10": {
+            "bm25": 0.7334886106421894,
+            "vector": 0.07615656110289158,
+            "hybrid_equal": 0.6934761158325239,
+            "hybrid_tuned": 0.09309730939103941,
+            "router": 0.6934761158325239,
+            "router_lookup": 0.6934761158325239
+          },
+          "recall@10": {
+            "bm25": 0.8066666666666666,
+            "vector": 0.11,
+            "hybrid_equal": 0.7766666666666666,
+            "hybrid_tuned": 0.12,
+            "router": 0.7766666666666666,
+            "router_lookup": 0.7766666666666666
+          },
+          "mrr@10": {
+            "bm25": 0.7100965608465608,
+            "vector": 0.06565740740740741,
+            "hybrid_equal": 0.6670224867724868,
+            "hybrid_tuned": 0.08454497354497355,
+            "router": 0.6670224867724868,
+            "router_lookup": 0.6670224867724868
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": 0.6173195547296322,
+              "ci95": [
+                0.5682084072148964,
+                0.6663295758829524
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.016940748288147827,
+              "ci95": [
+                0.008551462813960355,
+                0.026239657650117643
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": 0.6003788064414844,
+              "ci95": [
+                0.5499685141917434,
+                0.6501555692890352
+              ]
+            },
+            "router - vector": {
+              "mean": 0.6173195547296322,
+              "ci95": [
+                0.5682084072148964,
+                0.6663295758829524
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.6003788064414844,
+              "ci95": [
+                0.5499685141917434,
+                0.6501555692890352
+              ]
+            }
+          }
+        }
+      },
+      "known_item_question": {
+        "all": {
+          "n": 300,
+          "ndcg@10": {
+            "bm25": 0.5820691613703655,
+            "vector": 0.05659689833968538,
+            "hybrid_equal": 0.45193744318137447,
+            "hybrid_tuned": 0.07420404087536817,
+            "router": 0.45193744318137447,
+            "router_lookup": 0.07420404087536817
+          },
+          "recall@10": {
+            "bm25": 0.68,
+            "vector": 0.08666666666666667,
+            "hybrid_equal": 0.6233333333333333,
+            "hybrid_tuned": 0.09333333333333334,
+            "router": 0.6233333333333333,
+            "router_lookup": 0.09333333333333334
+          },
+          "mrr@10": {
+            "bm25": 0.5521283068783068,
+            "vector": 0.04714814814814815,
+            "hybrid_equal": 0.39588095238095233,
+            "hybrid_tuned": 0.06808730158730159,
+            "router": 0.39588095238095233,
+            "router_lookup": 0.06808730158730159
+          },
+          "ndcg_diff_ci95": {
+            "hybrid_equal - vector": {
+              "mean": 0.3953405448416891,
+              "ci95": [
+                0.3514835156920829,
+                0.4399696080459465
+              ]
+            },
+            "hybrid_tuned - vector": {
+              "mean": 0.01760714253568279,
+              "ci95": [
+                0.008815570902723113,
+                0.027872652712562767
+              ]
+            },
+            "router - hybrid_tuned": {
+              "mean": 0.37773340230600627,
+              "ci95": [
+                0.3333561934439162,
+                0.42212695174156684
+              ]
+            },
+            "router - vector": {
+              "mean": 0.3953405448416891,
+              "ci95": [
+                0.3514835156920829,
+                0.4399696080459465
+              ]
+            },
+            "router_lookup - hybrid_tuned": {
+              "mean": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

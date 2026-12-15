@@ -2,7 +2,8 @@
 
     uv run --with matplotlib python posts/make_blog_figures.py
 
-Writes posts/rerank-depth.png, posts/retrieval-designs.png and posts/starting-architecture.png.
+Writes posts/rerank-depth.png, posts/retrieval-designs.png, posts/starting-architecture.png and
+posts/exact-match.png.
 Rerank numbers come from results/query_<dataset>.json ("rerank_sweep", first 100 test queries).
 """
 import json
@@ -185,9 +186,49 @@ def architecture():
     fig.savefig(ROOT / "posts" / "starting-architecture.png", facecolor="white")
 
 
+def exact_match():
+    """Known-item lookups of rare codes: hit@10 per setup, bge-large, both datasets."""
+    rows = [("bm25", "BM25"), ("vector", "Vector only"), ("hybrid_equal", "Hybrid, equal weights"),
+            ("hybrid_tuned", "Hybrid, tuned weight"), ("router_lookup", "Hybrid, short lookups routed")]
+    data = {ds: json.loads((R / f"exact_match_{ds}.json").read_text())["models"]["bge-large-en-v1.5"]
+            for ds in ("scifact", "fiqa")}
+    fig, ax = plt.subplots(figsize=(12, 7.2), dpi=110)
+    fig.subplots_adjust(left=0.27, right=0.95, top=0.74, bottom=0.15)
+    H = 0.36
+    y = list(range(len(rows)))[::-1]
+    for (ds, name, color), off in zip((("scifact", "Scientific claims", BLUE), ("fiqa", "Financial Q&A", ORANGE)),
+                                      (H / 2 + 0.02, -H / 2 - 0.02)):
+        vals = [data[ds]["known_item_bare"]["all"]["recall@10"][k] for k, _ in rows]
+        ax.barh([yi + off for yi in y], vals, height=H, color=color, label=name)
+        for yi, v in zip(y, vals):
+            ax.text(v + 0.01, yi + off, f"{v:.0%}", va="center", fontsize=13, color=TEXT)
+    ax.set_yticks(y, [n for _, n in rows])
+    ax.tick_params(axis="y", colors=TEXT)
+    ax.set_xlim(0, 1.08)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
+    ax.tick_params(length=0)
+    ax.xaxis.grid(True, color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    w = {ds: data[ds]["tuned_weight"] for ds in data}
+    fig.text(0.04, 0.93, "Searching for an exact code: vector search mostly missed it", fontsize=21,
+             fontweight="bold", ha="left")
+    fig.text(0.04, 0.875, "Right document in the top 10, for 300 codes per dataset that each occur in one document",
+             fontsize=14, color=MUTED, ha="left")
+    fig.legend(loc="upper left", bbox_to_anchor=(0.035, 0.85), ncol=2, frameon=False, fontsize=14,
+               handlelength=1.2, columnspacing=2)
+    fig.text(0.04, 0.02, f"bge-large-en-v1.5 · tuned keyword weight {w['scifact']} (science) and {w['fiqa']} (finance), "
+             "picked on natural-language queries\n"
+             "Routed = queries of up to 4 words containing a code get equal weights; everything else gets the tuned weight",
+             fontsize=10.5, color=MUTED, ha="left")
+    fig.savefig(ROOT / "posts" / "exact-match.png", facecolor="white")
+
+
 if __name__ == "__main__":
     d = rerank_depth()
     designs()
     architecture()
+    exact_match()
     for ds, (name, _, dq, ms) in d.items():
         print(name, [round(x, 3) for x in dq], [round(x) for x in ms])
