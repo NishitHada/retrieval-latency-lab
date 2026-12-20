@@ -76,6 +76,29 @@ Needs Docker and [uv](https://docs.astral.sh/uv/).
 Results land in `results/*.json` and `results/REPORT_<dataset>.md`. Each step can be run on its own:
 `uv run python -m bench.{ingest,query,freshness,report} --help`.
 
+### Running on an NVIDIA GPU (Windows)
+
+Quality scores don't depend on the hardware; the timings for embedding and reranking do. To measure
+those on an NVIDIA GPU, run inside WSL2 (Ubuntu), so `run.sh` and Docker work unchanged:
+
+1. Install the current NVIDIA driver on Windows (not inside WSL), then WSL2 with Ubuntu and Docker
+   Desktop with WSL integration turned on. In WSL, `nvidia-smi` should list the GPU.
+2. Clone the repo inside the WSL file system (`~/`, not `/mnt/c/`, which is much slower), install uv,
+   and run `uv sync`. On Linux and Windows `pyproject.toml` takes torch from PyTorch's CUDA 12.6 index.
+3. Check torch sees the GPU: `uv run python -c "import torch; print(torch.cuda.get_device_name(0))"`.
+4. Keep the laptop plugged in, on its best-performance power mode. Docker limits stay as in
+   `docker-compose.yml` (2 CPUs and 3 GB per engine), so search timings stay comparable.
+
+```bash
+DEVICE=cuda ./run.sh fiqa                       # ingest (document embedding), per-stage latency, freshness
+DEVICE=cuda uv run python -m bench.query --dataset fiqa --rerank-depth 10   # reranking cost at other depths
+DEVICE=cuda uv run python -m bench.query --dataset fiqa --rerank-depth 20
+uv run python -m bench.model_sweep --dataset fiqa --model bge-large-en-v1.5   # times query embedding on cpu and cuda
+```
+
+Every result file records the CPU, GPU, OS and device it ran on (`environment` in the JSON). The
+results overwrite the Mac's in `results/`, so run on a separate clone or branch and compare.
+
 ## Fairness choices
 
 - Both engines: float32 vectors, HNSW m=16, ef_construction=100, search ef / num_candidates=200,
@@ -87,8 +110,10 @@ Results land in `results/*.json` and `results/REPORT_<dataset>.md`. Each step ca
 
 ## Knobs
 
-- `DEVICE=mps|cuda` for model inference. CPU is the default: on an M1 the GPU was no faster for the
-  small model. For base and large models the GPU embedded the corpus 1.6-1.8x faster (`CORPUS_DEVICE`, default mps, in the model sweep).
+- `DEVICE=cpu|cuda|mps|auto` for model inference. CPU is the default: on an M1 the GPU was no faster for the
+  small model. `auto` picks an NVIDIA GPU if there is one. Asking for a GPU torch can't use stops the run
+  instead of quietly timing the CPU. For base and large models the M1 GPU embedded the corpus 1.6-1.8x
+  faster (`CORPUS_DEVICE` in the model sweep; default: the GPU if there is one).
 - `EMBED_MODEL` / `RERANK_MODEL`: local paths or Hugging Face ids.
 - `--rerank-depth` and `--concurrency` on the query benchmark; `--rate` and `--es-refresh` on the freshness test.
 

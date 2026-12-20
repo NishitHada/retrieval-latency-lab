@@ -56,10 +56,46 @@ def qdrant_client():
     return QdrantClient(url=QDRANT_URL, timeout=120)
 
 
+def accelerators() -> list[str]:
+    """GPU devices torch can use here: 'cuda' (NVIDIA) and/or 'mps' (Apple)."""
+    import torch
+    out = []
+    if torch.cuda.is_available():
+        out.append("cuda")
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        out.append("mps")
+    return out
+
+
+def check_device(dev: str) -> str:
+    """Fail loudly instead of silently timing the CPU when a GPU was asked for but isn't usable."""
+    if dev.split(":")[0] in ("cuda", "mps") and dev.split(":")[0] not in accelerators():
+        import torch
+        raise SystemExit(f"DEVICE={dev} requested, but torch {torch.__version__} can't use it here. "
+                         "For NVIDIA, install the CUDA build of torch (see README, 'Running on an NVIDIA GPU').")
+    return dev
+
+
 def device() -> str:
     # CPU by default. On an M1 the Apple GPU (mps) was no faster for batches and ~11x slower for
-    # single-query embedding (kernel launch overhead). Set DEVICE=mps or cuda to compare.
-    return os.environ.get("DEVICE", "cpu")
+    # single-query embedding (kernel launch overhead). Set DEVICE=cuda or mps to compare, or
+    # DEVICE=auto for an NVIDIA GPU when there is one, else CPU.
+    dev = os.environ.get("DEVICE", "cpu")
+    if dev == "auto":
+        dev = "cuda" if "cuda" in accelerators() else "cpu"
+    return check_device(dev)
+
+
+def gpu_info() -> dict | None:
+    try:
+        import torch
+        if not torch.cuda.is_available():
+            return None
+        p = torch.cuda.get_device_properties(0)
+        return {"name": p.name, "memory_gb": round(p.total_memory / 2**30, 1), "cuda": torch.version.cuda,
+                "torch": torch.__version__}
+    except Exception:
+        return None
 
 
 def point_id(chunk_id: str) -> str:
@@ -179,9 +215,13 @@ def environment() -> dict:
         except Exception:
             return None
     env = {
-        "machine": sh("sysctl -n machdep.cpu.brand_string") or platform.processor(),
+        "machine": (sh("sysctl -n machdep.cpu.brand_string")
+                    or sh("grep -m1 'model name' /proc/cpuinfo | cut -d: -f2") or platform.processor()),
+        "os": platform.platform(),
         "host_cpus": os.cpu_count(),
-        "host_ram_gb": round(int(sh("sysctl -n hw.memsize") or 0) / 2**30, 1),
+        "host_ram_gb": round(int(sh("sysctl -n hw.memsize")
+                                 or int(sh("awk '/MemTotal/ {print $2}' /proc/meminfo") or 0) * 1024) / 2**30, 1),
+        "gpu": gpu_info(),
         "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
         "embed_model": EMBED_MODEL, "rerank_model": RERANK_MODEL, "device": device(),
         "python": platform.python_version(),

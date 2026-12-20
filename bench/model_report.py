@@ -52,7 +52,8 @@ def main():
             rate = f"{b['chunks'] / b['embed_s']:.1f}" if b.get("embed_s") else "-"
             mb = b.get("raw_vectors_mb") or b["chunks"] * b["dims"] * 4 / 2**20
             ql = lambda dev: f"{qlat[f'{ds}|{m}|{dev}']['p50']:.1f} ms" if f"{ds}|{m}|{dev}" in qlat else "-"
-            L.append(f"| {m} | {ql('cpu')} | {ql('mps')} | "
+            gpu = ql("cuda") if ql("mps") == "-" else ql("mps")
+            L.append(f"| {m} | {ql('cpu')} | {gpu} | "
                      f"{lat['qdrant_search']['p50']:.1f} ms | {emb} | {rate} | {mb:.0f} MB |")
         L.append("")
     L.append("## Caveats\n")

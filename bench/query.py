@@ -255,6 +255,9 @@ def main():
     s = Searchers(args.dataset, args.rerank_depth)
     s.reranker = CrossEncoder(RERANK_MODEL, device=device())
     archs = s.architectures()
+    for q in list(queries.values())[:10]:  # warm-up: the first call on a GPU includes start-up cost
+        embedder.encode(QUERY_PREFIX + q)
+        s.reranker.predict([(q, q)] * 8)
 
     if args.concurrency_only:
         import json

@@ -5,8 +5,9 @@ tokenizer, as does e5, so chunk ids match the Elasticsearch index; asserted), em
 collection with the same HNSW settings, then score vector-only and hybrid (Elasticsearch BM25 +
 Qdrant vectors, RRF in the app). BM25 is unchanged, so Elasticsearch is not rebuilt.
 
-bge-small reuses the collection ingest built. Corpus embedding runs on CORPUS_DEVICE (default mps:
-1.6-1.8x faster than CPU for the bigger models on an M1); query embedding is timed on cpu and mps.
+bge-small reuses the collection ingest built. Corpus embedding runs on CORPUS_DEVICE (default: the GPU,
+cuda or mps, if there is one, else cpu; mps was 1.6-1.8x faster than CPU for the bigger models on an M1);
+query embedding is timed on cpu and on every GPU torch can use.
 
     uv run python -m bench.model_sweep --dataset scifact --model bge-base-en-v1.5
 """
@@ -18,7 +19,7 @@ import time
 
 import numpy as np
 
-from .common import (CANDIDATES, DATA, MODELS, QUERY_PREFIX, RESULTS, SEARCH_EF, chunk_document, dedupe_docs,
+from .common import (CANDIDATES, accelerators, check_device, DATA, MODELS, QUERY_PREFIX, RESULTS, SEARCH_EF, chunk_document, dedupe_docs,
                      index_name, mrr_at_k, ndcg_at_k, qdrant_client, recall_at_k, save, summarize_ms)
 from .data import load
 from .fusion_check import weighted_rrf
@@ -84,7 +85,7 @@ def main():
     base = index_name(args.dataset)
     small = args.model == "bge-small-en-v1.5"
     coll = base if small else f"{base}-{args.model}"
-    corpus_dev = os.environ.get("CORPUS_DEVICE", "mps")
+    corpus_dev = check_device(os.environ.get("CORPUS_DEVICE") or (accelerators() or ["cpu"])[0])
     out = {"dataset": args.dataset, "model": args.model, "collection": coll, "corpus_device": corpus_dev}
 
     if small:
@@ -103,7 +104,7 @@ def main():
     texts = [prefixes(args.model)[0] + q for q in queries.values()]
     lat = {}
     vecs = None
-    for dev in ("cpu", "mps"):
+    for dev in ("cpu", *accelerators()):
         m = SentenceTransformer(str(MODELS / args.model), device=dev)
         for t in texts[:5]:
             m.encode([t])

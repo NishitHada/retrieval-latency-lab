@@ -13,3 +13,13 @@ dependencies = [
   "torch>=2.6,<2.9",  # newer builds crash or return NaN on macOS 14 (M1)
   "tqdm",
 ]
+
+# On Linux (including WSL2) and Windows, take torch from PyTorch's CUDA 12.6 index so an NVIDIA GPU
+# works (DEVICE=cuda). macOS keeps the PyPI build.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
