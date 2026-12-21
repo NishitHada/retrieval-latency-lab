@@ -9,17 +9,17 @@ Ingestion, small model on CPU:
 → Elasticsearch bulk load: 20 s
 → Qdrant load + index build: 43 s
 
-Embedding was 95% of ingestion time. On the RTX 3060 it took 3.6 min instead of 30, and was still 74%. With a 10x bigger model it took 2 h 16 min on the M1's GPU, while Qdrant finished in under 2 minutes.
+Embedding was 95% of ingestion time. On the RTX 3060 it took 3.6 min instead of 30, and was still 74%. With a 10x bigger model it took 2 h 16 min on the M1's GPU and 34 min on the 3060, while Qdrant finished in under 2 minutes.
 
 One query, median:
 → Vector search: 6–9 ms
 → Embedding the query, small model: 12 ms
-→ Embedding the query, large model: 107 ms on CPU, 54 ms on GPU
+→ Embedding the query, large model: 107 ms on CPU, 54 ms on the M1's GPU, 12 ms on the RTX 3060
 → Reranking 50 candidates: 1.3 s on CPU, 166 ms on the RTX 3060
 
 So the search itself was the cheapest step on the list. A reranker cost over 100x the search it was reranking on CPU. The GPU made it 8x faster, and it still cost 25–50x the search.
 
-Was the bigger model worth it? On the financial data it lifted nDCG@10 from 0.393 to 0.443, for roughly 8x the query-embedding time on CPU. Real gain, real price. That trade moved speed and quality more than any database setting I tested.
+Was the bigger model worth it? On the financial data it lifted nDCG@10 from 0.393 to 0.443, for roughly 8x the query-embedding time on CPU. Real gain, real price. On the 3060 the large model took 12 ms per query, so with a GPU the price is the GPU, not the latency. That trade moved speed and quality more than any database setting I tested.
 
 The second surprise: adding an engine didn't add capacity.
 
