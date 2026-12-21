@@ -27,8 +27,11 @@ CLAIMED_STAGE = {
 }
 
 
+DIR = RESULTS  # --results-dir points this at another machine's results, e.g. results/rtx3060
+
+
 def load(name):
-    p = RESULTS / f"{name}.json"
+    p = DIR / f"{name}.json"
     return json.loads(p.read_text()) if p.exists() else None
 
 
@@ -39,7 +42,12 @@ def f(x, nd=1):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default="scifact")
-    ds = ap.parse_args().dataset
+    ap.add_argument("--results-dir", default=str(RESULTS))
+    args = ap.parse_args()
+    ds = args.dataset
+    global DIR
+    from pathlib import Path
+    DIR = Path(args.results_dir)
     ing, qry = load(f"ingest_{ds}"), load(f"query_{ds}")
     fr, fr_wait = load(f"freshness_{ds}"), load(f"freshness_{ds}_wait_for")
     fr_wait_slow = load(f"freshness_{ds}_wait_for_slow")
@@ -51,7 +59,9 @@ def main():
       "the tradeoffs (what is expensive, what is cheap, how things scale with load), not as numbers to quote "
       "for a production deployment.\n")
     w("## Setup\n")
-    w(f"- Machine: {env.get('machine')} · {env.get('host_cpus')} CPUs · {env.get('host_ram_gb')} GB RAM, on AC power")
+    gpu = env.get("gpu")
+    w(f"- Machine: {env.get('machine')} · {env.get('host_cpus')} CPUs · {env.get('host_ram_gb')} GB RAM"
+      + (f" · {gpu['name']} ({gpu['memory_gb']} GB)" if gpu else "") + ", on AC power")
     w(f"- Containers: {env.get('docker_limits')}")
     w(f"- Elasticsearch {env.get('elasticsearch')} (basic license) · Qdrant {env.get('qdrant')} · Redpanda as the Kafka-compatible queue")
     w(f"- Embedding model: bge-small-en-v1.5 (384 dims) · reranker: ms-marco-MiniLM-L-6-v2 · inference on **{env.get("device")}**")
@@ -149,12 +159,16 @@ def main():
       "and GPUs will differ, mostly in embedding/reranking speed and in throughput under load.")
     w("- Small corpus: the whole index fits in memory. Latency at 10M+ chunks depends on memory, sharding and "
       "quantization; rerun with `--dataset fiqa` (57K docs) or `trec-covid` (171K) to see the trend.")
-    w("- Model inference ran on CPU: on this M1 the Apple GPU was no faster for batches and ~11x slower per single query. Set `DEVICE=mps` "
-      "or `cuda` where it works.")
+    if env.get("device", "cpu") == "cpu":
+        w("- Model inference ran on CPU: on the M1 the Apple GPU was no faster for batches and ~11x slower per single "
+          "query. Set `DEVICE=mps` or `cuda` where it works.")
+    else:
+        w(f"- Model inference ran on the GPU (`{env.get('device')}`). Search ran on the CPU in Docker, with the same "
+          "limits as on the M1, so retrieval timings compare directly; model timings do not.")
     w("- Latencies are client-observed round trips through the official Python clients, so they include "
       "client overhead (Qdrant's client validates responses with pydantic, which adds about a millisecond).")
     w("- Not measured here: document extraction (PDF/OCR), multi-tenant filtering, replicas, failures.")
-    out = RESULTS / f"REPORT_{ds}.md"
+    out = DIR / f"REPORT_{ds}.md"
     out.write_text("\n".join(L) + "\n")
     print(f"wrote {out}")
 

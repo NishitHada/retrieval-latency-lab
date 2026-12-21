@@ -141,6 +141,6 @@ Chat's suggested freshness target for ordinary text: p50 2–3 s, p95 5–10 s.
 
 - One laptop: engines, load generator and models share CPUs. Production clusters with dedicated nodes and GPUs will differ, mostly in embedding/reranking speed and in throughput under load.
 - Small corpus: the whole index fits in memory. Latency at 10M+ chunks depends on memory, sharding and quantization; rerun with `--dataset fiqa` (57K docs) or `trec-covid` (171K) to see the trend.
-- Model inference ran on CPU: on this M1 the Apple GPU was no faster for batches and ~11x slower per single query. Set `DEVICE=mps` or `cuda` where it works.
+- Model inference ran on CPU: on the M1 the Apple GPU was no faster for batches and ~11x slower per single query. Set `DEVICE=mps` or `cuda` where it works.
 - Latencies are client-observed round trips through the official Python clients, so they include client overhead (Qdrant's client validates responses with pydantic, which adds about a millisecond).
 - Not measured here: document extraction (PDF/OCR), multi-tenant filtering, replicas, failures.

@@ -1,0 +1,52 @@
+{
+  "dataset": "scifact",
+  "environment": {
+    "machine": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "host_cpus": 20,
+    "host_ram_gb": 11.7,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "memory_gb": 6.0,
+      "cuda": "12.6",
+      "torch": "2.8.0+cu126"
+    },
+    "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
+    "embed_model": "models/bge-small-en-v1.5",
+    "rerank_model": "models/ms-marco-MiniLM-L-6-v2",
+    "device": "cuda",
+    "python": "3.12.3",
+    "timestamp": "2026-12-21T16:09:05+0000",
+    "elasticsearch": "9.5.7",
+    "qdrant": "1.20.3"
+  },
+  "docs": 5183,
+  "chunks": 6367,
+  "tokens": 1849649,
+  "dims": 384,
+  "embed_batch": 64,
+  "es_bulk_errors": 0,
+  "stages_s": {
+    "parse": 0.016752329999974336,
+    "chunk": 2.9682657800000243,
+    "embed": 37.36730000800003,
+    "es_bulk": 6.138057777000029,
+    "es_refresh": 0.5190920150000125,
+    "qdrant_upsert": 1.5257442500000025,
+    "qdrant_index_build": 1.2345178420000025,
+    "es_forcemerge": 2.7894666020000045
+  },
+  "throughput": {
+    "chunk_docs_per_s": 1746.1374365202423,
+    "embed_chunks_per_s": 170.38961869433643,
+    "embed_tokens_per_s": 49499.134259205384,
+    "es_bulk_chunks_per_s": 1037.2988054719594,
+    "qdrant_upsert_chunks_per_s": 4173.045384244437
+  },
+  "sizes": {
+    "raw_vectors_mb": 9.32666015625,
+    "es_index_mb": 4.089427947998047,
+    "qdrant_indexed_vectors": 6367
+  },
+  "device": "cuda"
+}

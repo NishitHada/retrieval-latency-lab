@@ -30,6 +30,10 @@ BEIR datasets: SciFact (5K docs, scientific claims) and FiQA (57K docs, financia
 - **The database was the cheapest stage.** Search p50 was 4-9 ms. Query embedding took 12 ms
   (bge-small, CPU) to 107 ms (bge-large, CPU), the cross-encoder took 1.3-1.7 s for 50 candidates,
   and corpus embedding was 95% of ingestion time.
+- **A GPU sped up the models, not the search.** Rerunning on an RTX 3060 laptop (CUDA) made
+  reranking and document embedding about 8x faster (reranking 50 candidates: 166 ms vs 1.3 s on FiQA;
+  embedding the corpus: 3.6 vs 30 min). Search stayed at 4-8 ms on both machines and was still the
+  cheapest stage; quality matched to within 0.006 nDCG.
 - **One engine beat two at the same CPU budget.** With 2 CPUs per design, hybrid inside
   Elasticsearch peaked at 294 / 258 QPS (SciFact / FiQA) vs 179 / 235 for Elasticsearch + Qdrant
   with 1 CPU each. An earlier test that gave the two-engine design twice the CPUs said the opposite.
@@ -47,6 +51,8 @@ Full results:
 | [`results/MODELS.md`](results/MODELS.md) | Five embedding models: quality and cost |
 | `results/fusion_check_*.json` | Exact vs HNSW search, BM25 weight sweep |
 | `results/significance_*.json` | Paired-bootstrap 95% confidence intervals for hybrid minus vector-only |
+| [`results/HARDWARE.md`](results/HARDWARE.md) | M1 (CPU) vs RTX 3060 laptop (CUDA), stage by stage |
+| [`results/rtx3060/`](results/rtx3060) | The RTX 3060 run's raw results and reports |
 | [`results/EXACT_MATCH.md`](results/EXACT_MATCH.md) | Exact-identifier tests: known-item code lookups and identifier queries |
 | [`posts/`](posts) | LinkedIn drafts and the scripts behind their charts |
 
@@ -97,7 +103,13 @@ uv run python -m bench.model_sweep --dataset fiqa --model bge-large-en-v1.5   # 
 ```
 
 Every result file records the CPU, GPU, OS and device it ran on (`environment` in the JSON). The
-results overwrite the Mac's in `results/`, so run on a separate clone or branch and compare.
+results overwrite the Mac's in `results/`, so run on a separate clone or branch, then copy them into a
+folder of their own and compare (this is how `results/rtx3060/` was made):
+
+```bash
+uv run python -m bench.report --dataset fiqa --results-dir results/rtx3060
+uv run python -m bench.hardware_compare --b results/rtx3060      # -> results/HARDWARE.md
+```
 
 ## Fairness choices
 

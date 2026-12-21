@@ -1,0 +1,114 @@
+{
+  "dataset": "fiqa",
+  "environment": {
+    "machine": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "host_cpus": 20,
+    "host_ram_gb": 11.7,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "memory_gb": 6.0,
+      "cuda": "12.6",
+      "torch": "2.8.0+cu126"
+    },
+    "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
+    "embed_model": "models/bge-small-en-v1.5",
+    "rerank_model": "models/ms-marco-MiniLM-L-6-v2",
+    "device": "cuda",
+    "python": "3.12.3",
+    "timestamp": "2026-12-21T16:56:58+0000",
+    "elasticsearch": "9.5.7",
+    "qdrant": "1.20.3"
+  },
+  "events": 200,
+  "rate_per_s": 5.0,
+  "es_refresh_param": "none (refresh_interval=1s)",
+  "poll_ms": 20,
+  "events_processed": 200,
+  "mean_chunks_per_event": 1.055,
+  "stage_ms": {
+    "queue (produce -> consume)": {
+      "n": 200,
+      "p50": 1.2388229370117188,
+      "p95": 2.187466621398925,
+      "p99": 3.184745311737017,
+      "mean": 1.8391871452331543,
+      "max": 97.38492965698242
+    },
+    "chunk": {
+      "n": 200,
+      "p50": 0.49507617950439453,
+      "p95": 0.8881807327270507,
+      "p99": 1.8730664253234754,
+      "mean": 0.5686545372009277,
+      "max": 5.038976669311523
+    },
+    "embed": {
+      "n": 200,
+      "p50": 21.873950958251953,
+      "p95": 54.30051088333116,
+      "p99": 132.0264387130734,
+      "mean": 27.170047760009766,
+      "max": 265.90633392333984
+    },
+    "ES index write": {
+      "n": 200,
+      "p50": 12.845993041992188,
+      "p95": 14.69138860702514,
+      "p99": 20.474233627319297,
+      "mean": 13.333791494369507,
+      "max": 81.85672760009766
+    },
+    "Qdrant upsert (wait=true)": {
+      "n": 200,
+      "p50": 5.645275115966797,
+      "p95": 8.147323131561276,
+      "p99": 18.717403411865206,
+      "mean": 6.253798007965088,
+      "max": 26.15046501159668
+    },
+    "offset commit": {
+      "n": 200,
+      "p50": 1.079559326171875,
+      "p95": 1.5080451965332025,
+      "p99": 3.472628593444823,
+      "mean": 1.1550641059875488,
+      "max": 4.318952560424805
+    }
+  },
+  "change_to_searchable_ms": {
+    "ES searchable": {
+      "n": 200,
+      "p50": 583.0788612365723,
+      "p95": 1026.8550872802734,
+      "p99": 1056.3919901847837,
+      "mean": 574.6364045143127,
+      "max": 1128.0877590179443
+    },
+    "Qdrant searchable": {
+      "n": 200,
+      "p50": 54.283976554870605,
+      "p95": 101.75851583480834,
+      "p99": 175.26925325393657,
+      "mean": 61.13086223602295,
+      "max": 304.8839569091797
+    },
+    "both searchable": {
+      "n": 200,
+      "p50": 583.0788612365723,
+      "p95": 1026.8550872802734,
+      "p99": 1056.3919901847837,
+      "mean": 574.6672606468201,
+      "max": 1128.0877590179443
+    }
+  },
+  "es_write_to_visible_ms": {
+    "n": 200,
+    "p50": 541.9096946716309,
+    "p95": 991.1740899085999,
+    "p99": 1007.6893830299377,
+    "mean": 531.7247235774994,
+    "max": 1018.2726383209229
+  },
+  "note": "Visibility measured by polling every 20 ms, so values are upper bounds within one poll interval."
+}
