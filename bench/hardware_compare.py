@@ -91,10 +91,39 @@ def main():
                      f"{ms(fb['stage_ms']['embed']['p50'])} |")
         L.append("")
 
+    model = "bge-large-en-v1.5"
+    sa, sb = load(A, f"model_sweep_fiqa_{model}"), load(B, f"model_sweep_fiqa_{model}")
+    if sa and sb:
+        da, db = sa["corpus_device"], sb["corpus_device"]
+        ga, gb = sa["latency_ms"][f"query_embed_{da}"]["p50"], sb["latency_ms"][f"query_embed_{db}"]["p50"]
+        ca, cb = sa["latency_ms"]["query_embed_cpu"]["p50"], sb["latency_ms"]["query_embed_cpu"]["p50"]
+        L += [f"## {DATASETS['fiqa']}: the large model, {model}", "",
+              f"{sa['build']['chunks']:,} chunks, {sa['build']['dims']} dimensions, in its own Qdrant collection; "
+              f"BM25 is the same Elasticsearch index. Unlike the runs above, the M1 used its GPU (`{da}`) here. "
+              f"Generated from `model_sweep_fiqa_{model}.json`.", "",
+              f"| Stage | {na} | {nb} | {na} / {nb} |", "|---|---:|---:|---:|",
+              f"| Corpus embedding ({da.upper()} vs {db.upper()}) | {secs(sa['build']['embed_s'])} | "
+              f"{secs(sb['build']['embed_s'])} | {sa['build']['embed_s'] / sb['build']['embed_s']:.1f}x |",
+              f"| Qdrant load and index build | {secs(sa['build']['qdrant_load_and_index_s'])} | "
+              f"{secs(sb['build']['qdrant_load_and_index_s'])} | "
+              f"{sa['build']['qdrant_load_and_index_s'] / sb['build']['qdrant_load_and_index_s']:.1f}x |",
+              f"| Query embedding on the GPU ({da.upper()} vs {db.upper()}) | {ms(ga)} | {ms(gb)} | {ga / gb:.1f}x |",
+              f"| Query embedding on the CPU | {ms(ca)} | {ms(cb)} | {ca / cb:.1f}x |",
+              f"| Qdrant search | {ms(sa['latency_ms']['qdrant_search']['p50'])} | "
+              f"{ms(sb['latency_ms']['qdrant_search']['p50'])} | "
+              f"{sa['latency_ms']['qdrant_search']['p50'] / sb['latency_ms']['qdrant_search']['p50']:.1f}x |", "",
+              f"| nDCG@10 | {na} | {nb} |", "|---|---:|---:|"]
+        for k in ("bm25", "vector", "hybrid_rrf_w1.0", "hybrid_rrf_w0.1"):
+            L.append(f"| {k} | {sa['quality'][k]['ndcg@10']:.3f} | {sb['quality'][k]['ndcg@10']:.3f} |")
+        L.append("")
+
     L += ["## Reading it", "",
           "- The GPU made reranking and document embedding about 8x faster.",
           "- Embedding one short query with the small model barely changed (14-18 ms on the GPU, 15-23 ms on the "
           "M1's CPU): for a single short input, starting work on the GPU costs about as much as the work.",
+          "- The large model is big enough for the GPU to pay off per query: the 3060 embedded one query about "
+          "7x faster than its own CPU and about 4x faster than the M1's GPU, and embedded the corpus about 4x "
+          "faster than the M1's GPU.",
           "- Search was the cheapest stage on both machines. Even on the GPU, reranking 50 candidates cost about "
           "25-50x the search.",
           "- Freshness barely moved: the visible delay is Elasticsearch's refresh, and the `wait_for` backlog is "

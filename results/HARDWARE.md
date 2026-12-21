@@ -97,9 +97,29 @@ Reranking rows: first 100 queries, from the rerank-depth sweep.
 | `refresh=wait_for` on every write: ES | 64,521 ms | 63,972 ms |
 | `refresh=wait_for` on every write: embedding per event | 44.8 ms | 27.9 ms |
 
+## FiQA (57K docs): the large model, bge-large-en-v1.5
+
+63,725 chunks, 1024 dimensions, in its own Qdrant collection; BM25 is the same Elasticsearch index. Unlike the runs above, the M1 used its GPU (`mps`) here. Generated from `model_sweep_fiqa_bge-large-en-v1.5.json`.
+
+| Stage | M1 | RTX 3060 | M1 / RTX 3060 |
+|---|---:|---:|---:|
+| Corpus embedding (MPS vs CUDA) | 136.2 min | 34.3 min | 4.0x |
+| Qdrant load and index build | 103 s | 45 s | 2.3x |
+| Query embedding on the GPU (MPS vs CUDA) | 49.8 ms | 11.8 ms | 4.2x |
+| Query embedding on the CPU | 113 ms | 82.8 ms | 1.4x |
+| Qdrant search | 8.5 ms | 4.8 ms | 1.8x |
+
+| nDCG@10 | M1 | RTX 3060 |
+|---|---:|---:|
+| bm25 | 0.248 | 0.248 |
+| vector | 0.443 | 0.444 |
+| hybrid_rrf_w1.0 | 0.382 | 0.383 |
+| hybrid_rrf_w0.1 | 0.443 | 0.444 |
+
 ## Reading it
 
 - The GPU made reranking and document embedding about 8x faster.
 - Embedding one short query with the small model barely changed (14-18 ms on the GPU, 15-23 ms on the M1's CPU): for a single short input, starting work on the GPU costs about as much as the work.
+- The large model is big enough for the GPU to pay off per query: the 3060 embedded one query about 7x faster than its own CPU and about 4x faster than the M1's GPU, and embedded the corpus about 4x faster than the M1's GPU.
 - Search was the cheapest stage on both machines. Even on the GPU, reranking 50 candidates cost about 25-50x the search.
 - Freshness barely moved: the visible delay is Elasticsearch's refresh, and the `wait_for` backlog is Elasticsearch's write path, not embedding.
