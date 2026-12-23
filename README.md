@@ -15,11 +15,12 @@ BEIR datasets: SciFact (5K docs, scientific claims) and FiQA (57K docs, financia
   vector-only) and hurt on FiQA (0.353 vs 0.393), where BM25 is weak (0.248). Tuning the BM25
   weight only brought FiQA level (0.396). Summing scores in one request was the worst hybrid on both.
   A paired bootstrap shows the FiQA loss is real, but the SciFact gain from equal-weight hybrid is
-  within the noise; only tuned hybrid clearly beats vector-only on SciFact.
+  within the noise; only tuned hybrid beats vector-only on SciFact by more than the noise, and the
+  weight was tuned on the same queries, so that gain is promising rather than proven.
 - **Not the hardware, not (only) the model.** Exact vector search scored 0.400 on FiQA, so HNSW
   wasn't hiding results. Across five embedding models (bge small/base/large, e5 base/large),
   equal-weight hybrid always lost to vector-only on FiQA; tuned hybrid tied with bge and won by
-  about 0.01 with e5. bge-large lifted vector-only to 0.443, the biggest gain found.
+  about 0.01 with e5 (in-sample). bge-large lifted vector-only to 0.443, the biggest gain found.
 - **Vector search mostly can't find exact codes.** For 300 identifier-like tokens per dataset that
   each occur in one document (`1099-S`, `BRCA1`, ...), the right document was in the top 10 for
   81% / 97% of searches with BM25 (FiQA / SciFact), 11% / 41% with vector-only (bge-large), and

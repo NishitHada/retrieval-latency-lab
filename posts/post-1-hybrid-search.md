@@ -18,7 +18,7 @@ Financial Q&A (57K docs):
 
 RRF hybrid gives keyword and vector results an equal vote. When keyword search is decent, that does little harm. When it's weak, as it was on the financial data, it pushes good vector results down.
 
-Tuning the weights (keyword vote 0.1–1.5x) didn't save it: the best hybrid only matched vector-only on finance (0.396 vs 0.393). On science, tuning pushed hybrid to a real gain: 0.729 vs 0.708.
+Tuning the weights (keyword vote 0.1–1.5x) didn't save it: the best hybrid only matched vector-only on finance (0.396 vs 0.393). On science, tuning lifted hybrid to 0.729 vs 0.708.
 
 A reranker didn't beat vector-only on either, and took 1.3–1.7 s per query on CPU, against about 5 ms for search.
 
@@ -40,7 +40,7 @@ Hardware changes latency far more than relevance.
 
 Then I tried embedding models 3x and 10x bigger than my 33M one. On finance, the largest lifted vector-only from 0.393 to 0.443. The best hybrid only tied it, with keywords at a tenth of a vote. A second model family, e5, changed the picture: tuned hybrid beat vector-only by about 0.01. Equal-weight hybrid still scored lower, clearly so with 4 of 5 models. On science, a lightly weighted hybrid kept its small edge at every size (0.762 vs 0.740).
 
-To tell real gaps from luck, I bootstrapped the test queries: the finance loss is real; small gaps like 0.719 vs 0.708 are not.
+To tell real gaps from luck, I bootstrapped the test queries: the finance loss is real; small gaps like 0.719 vs 0.708 are not. The tuned gains are promising, not proven: I picked the weights on the same queries I scored.
 
 Caveats: two general-purpose model families, two datasets, and the code test is the best case for keywords by design. Measure on your own data.
 
