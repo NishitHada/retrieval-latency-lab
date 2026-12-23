@@ -55,7 +55,7 @@ Full results:
 | [`results/HARDWARE.md`](results/HARDWARE.md) | M1 (CPU) vs RTX 3060 laptop (CUDA), stage by stage |
 | [`results/rtx3060/`](results/rtx3060) | The RTX 3060 run's raw results and reports |
 | [`results/EXACT_MATCH.md`](results/EXACT_MATCH.md) | Exact-identifier tests: known-item code lookups and identifier queries |
-| [`posts/`](posts) | LinkedIn drafts and the scripts behind their charts |
+| [`posts/`](posts) | LinkedIn series (four posts, `post-1` to `post-4`) and the scripts behind their charts |
 
 The "chat estimate" columns in the reports are the latency estimates an AI assistant gave before
 any of this was measured; they are kept for comparison.
