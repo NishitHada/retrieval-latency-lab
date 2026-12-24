@@ -17,6 +17,7 @@ import numpy as np
 from .common import EMBED_MODEL, QUERY_PREFIX, dedupe_docs, device, environment, recall_at_k, save
 from .data import load
 from .exact_match import known_item_queries
+from .pg import PREFIX
 from .pg_query import PgSearchers
 
 
@@ -44,7 +45,7 @@ def main():
             res[name] = float(np.mean(hits))
         out["forms"][form] = res
         print(form, {k: round(v, 3) for k, v in res.items()}, flush=True)
-    save(f"pg_exact_{args.dataset}", out)
+    save(f"{PREFIX}_exact_{args.dataset}", out)
 
 
 if __name__ == "__main__":

@@ -22,19 +22,19 @@ import numpy as np
 from .common import EMBED_MODEL, QUERY_PREFIX, dedupe_docs, device, environment, mrr_at_k, ndcg_at_k, \
     recall_at_k, save, summarize_ms
 from .data import load
-from .pg import hybrid_sql, keyword_sql, pool, table, vector_sql
+from .pg import KEYWORD_LABEL, PREFIX, hybrid_sql, keyword_sql, pool, table, vector_sql
 from .query import Searchers
 
 B = 10_000
-PG_ARCHS = ["P1. PG full-text (ts_rank)", "P2. PG vector (HNSW)",
+PG_ARCHS = [KEYWORD_LABEL, "P2. PG vector (HNSW)",
             "P3a. PG hybrid, RRF in SQL (1 request)", "P3b. PG hybrid, app RRF (2 parallel requests)"]
 ES_ARCHS = ["1. ES BM25", "2a. Qdrant vector", "2b. ES vector (kNN)", "3b. ES hybrid, app RRF (2 parallel requests)"]
-PAIRS = [("P1. PG full-text (ts_rank)", "1. ES BM25"),
+PAIRS = [(KEYWORD_LABEL, "1. ES BM25"),
          ("P2. PG vector (HNSW)", "2b. ES vector (kNN)"),
          ("P3a. PG hybrid, RRF in SQL (1 request)", "3b. ES hybrid, app RRF (2 parallel requests)"),
          ("P3b. PG hybrid, app RRF (2 parallel requests)", "3b. ES hybrid, app RRF (2 parallel requests)"),
          ("P3a. PG hybrid, RRF in SQL (1 request)", "P2. PG vector (HNSW)"),
-         ("1. ES BM25", "P1. PG full-text (ts_rank)")]
+         ("1. ES BM25", KEYWORD_LABEL)]
 
 
 class PgSearchers(Searchers):
@@ -155,7 +155,7 @@ def main():
         result["load"] = {"levels": levels, "duration_s": args.duration, "engine_cpus": 2, "runs": runs,
                           "note": "Elasticsearch and Postgres each limited to 2 CPUs; the other engines idle. "
                                   "Load generator: up to 4 client processes on the same host."}
-    save(f"pg_query_{args.dataset}", result)
+    save(f"{PREFIX}_query_{args.dataset}", result)
 
 
 if __name__ == "__main__":
