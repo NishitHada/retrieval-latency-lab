@@ -1,0 +1,68 @@
+{
+  "dataset": "fiqa",
+  "environment": {
+    "machine": "Apple M1",
+    "os": "macOS-14.8.1-arm64-arm-64bit",
+    "host_cpus": 8,
+    "host_ram_gb": 16.0,
+    "gpu": null,
+    "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
+    "embed_model": "models/bge-small-en-v1.5",
+    "rerank_model": "models/ms-marco-MiniLM-L-6-v2",
+    "device": "cpu",
+    "python": "3.12.13",
+    "timestamp": "2026-12-24T10:16:05+0530",
+    "elasticsearch": "9.5.7",
+    "qdrant": "1.20.3"
+  },
+  "events": 200,
+  "rate_per_s": 5.0,
+  "stage_ms": {
+    "chunk": {
+      "n": 200,
+      "p50": 1.6184584965230897,
+      "p95": 4.042433008726219,
+      "p99": 8.702608844614565,
+      "mean": 1.9441929357708432,
+      "max": 13.21841700701043
+    },
+    "embed": {
+      "n": 200,
+      "p50": 45.33362500660587,
+      "p95": 76.94148329901508,
+      "p99": 136.10242844442791,
+      "mean": 50.45931376895169,
+      "max": 261.6427500033751
+    },
+    "insert + commit": {
+      "n": 200,
+      "p50": 12.851312494603917,
+      "p95": 19.52223987755133,
+      "p99": 21.532462837931224,
+      "mean": 12.964365439256653,
+      "max": 34.30245799245313
+    },
+    "commit -> visible (vector search)": {
+      "n": 200,
+      "p50": 5.239396501565352,
+      "p95": 8.166443405207247,
+      "p99": 10.14171024027746,
+      "mean": 5.437231840915047,
+      "max": 10.57162499637343
+    },
+    "commit -> visible (doc_id filter)": {
+      "n": 200,
+      "p50": 5.717666994314641,
+      "p95": 8.658599996124392,
+      "p99": 10.681730399664955,
+      "mean": 5.845399601093959,
+      "max": 11.100667004939169
+    }
+  },
+  "probe_retries": {
+    "vector": 0,
+    "filter": 0
+  },
+  "last_doc_in_keyword_top100": true,
+  "note": "Direct writes, no queue. Visibility probed right after commit returned."
+}

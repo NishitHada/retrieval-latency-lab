@@ -29,6 +29,38 @@ services:
     ports: ["9092:9092"]
     deploy: { resources: { limits: { cpus: "1", memory: 1500m } } }
 
+  postgres:
+    # Postgres 17 + pgvector 0.8.1: the single-engine alternative (built-in full-text search + HNSW).
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      - POSTGRES_PASSWORD=lab
+      - POSTGRES_DB=lab
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - max_connections=200
+      - -c
+      - max_parallel_maintenance_workers=1
+      - -c
+      - max_parallel_workers_per_gather=1
+    ports: ["5433:5432"]  # 5433: a local Postgres often already has 5432
+    shm_size: 1g
+    deploy: { resources: { limits: { cpus: "2", memory: 3g } } }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lab"]
+      interval: 5s
+      retries: 30
+
 volumes:
   esdata:
   qdrantdata:
+  pgdata:

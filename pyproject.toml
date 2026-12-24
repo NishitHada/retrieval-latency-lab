@@ -12,6 +12,8 @@ dependencies = [
   "pyarrow",
   "torch>=2.6,<2.9",  # newer builds crash or return NaN on macOS 14 (M1)
   "tqdm",
+  "psycopg[binary,pool]>=3.2",
+  "pgvector>=0.3",
 ]
 
 # On Linux (including WSL2) and Windows, take torch from PyTorch's CUDA 12.6 index so an NVIDIA GPU
