@@ -1,0 +1,57 @@
+{
+  "dataset": "scifact",
+  "environment": {
+    "machine": "Apple M1",
+    "os": "macOS-14.8.1-arm64-arm-64bit",
+    "host_cpus": 8,
+    "host_ram_gb": 16.0,
+    "gpu": null,
+    "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
+    "embed_model": "models/bge-small-en-v1.5",
+    "rerank_model": "models/ms-marco-MiniLM-L-6-v2",
+    "device": "cpu",
+    "python": "3.12.13",
+    "timestamp": "2026-12-24T14:10:14+0530",
+    "elasticsearch": "9.5.7",
+    "qdrant": "1.20.3"
+  },
+  "known_items": 300,
+  "examples": [
+    "110F",
+    "15-PGDH",
+    "18F-FDG-PET/CT",
+    "2P2I",
+    "31P",
+    "3243A",
+    "4QD3W",
+    "5TGM1/KaLwRij",
+    "6PGD",
+    "70F",
+    "A/PR/8/34",
+    "ABV",
+    "ACC/AHA",
+    "ACTRN12605000136606",
+    "ADAMS",
+    "AF4/FMR2",
+    "AFF1",
+    "AGGA",
+    "AID",
+    "AMA"
+  ],
+  "forms": {
+    "bare": {
+      "ES BM25": 0.97,
+      "PG full-text": 0.9533333333333334,
+      "vector (PG HNSW)": 0.4033333333333333,
+      "ES hybrid (BM25 + vector, RRF)": 0.93,
+      "PG hybrid (RRF in SQL)": 0.92
+    },
+    "question": {
+      "ES BM25": 0.6733333333333333,
+      "PG full-text": 0.43333333333333335,
+      "vector (PG HNSW)": 0.39,
+      "ES hybrid (BM25 + vector, RRF)": 0.69,
+      "PG hybrid (RRF in SQL)": 0.5866666666666667
+    }
+  }
+}

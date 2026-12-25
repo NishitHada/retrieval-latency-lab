@@ -1,0 +1,38 @@
+{
+  "dataset": "scifact",
+  "environment": {
+    "machine": "Apple M1",
+    "os": "macOS-14.8.1-arm64-arm-64bit",
+    "host_cpus": 8,
+    "host_ram_gb": 16.0,
+    "gpu": null,
+    "docker_limits": "elasticsearch 2 CPU / 3 GB (2 GB heap), qdrant 2 CPU / 3 GB, redpanda 1 CPU",
+    "embed_model": "models/bge-small-en-v1.5",
+    "rerank_model": "models/ms-marco-MiniLM-L-6-v2",
+    "device": "cpu",
+    "python": "3.12.13",
+    "timestamp": "2026-12-24T11:24:44+0530",
+    "elasticsearch": "9.5.7",
+    "qdrant": "1.20.3",
+    "postgres": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on aarch64-unknown-linux-gnu",
+    "pgvector": "0.8.7",
+    "pg_search": "0.28.4"
+  },
+  "chunks": 6367,
+  "dims": 384,
+  "stages_s": {
+    "export_from_es": 3.439692500018282,
+    "pg_copy": 1.1398847920063417,
+    "pg_btree_index": 0.009522125008516014,
+    "pg_gin_index": 0.19174999999813735,
+    "pg_bm25_index": 0.3031795420101844,
+    "pg_hnsw_index": 1.2952860000077635,
+    "pg_analyze": 0.11845891701523215
+  },
+  "sizes_mb": {
+    "total": 49.0078125,
+    "hnsw": 12.4453125,
+    "gin": 4.2578125
+  },
+  "note": "Chunks and embeddings exported from the Elasticsearch index, so embedding time is not included; compare with the ES and Qdrant load and index-build stages."
+}

@@ -58,11 +58,11 @@ def set_limits(es_cpus: float, qd_cpus: float):
     return procs
 
 
-def _client_proc(ds, arch, items, vectors, threads, duration, ready, go, out):
+def _client_proc(ds, arch, items, vectors, threads, duration, ready, go, out, factory=Searchers):
     """One load-generator process: its own clients, `threads` threads, fixed duration."""
     import random
     import threading
-    s = Searchers(ds, rerank_depth=0)
+    s = factory(ds, rerank_depth=0)
     fn = s.architectures()[arch]
     fn(items[0][1], vectors[items[0][0]])  # open connections before the clock starts
     lats, errs, lock = [], [0], threading.Lock()
@@ -89,7 +89,7 @@ def _client_proc(ds, arch, items, vectors, threads, duration, ready, go, out):
     out.put((lats, errs[0]))
 
 
-def run_concurrency_mp(ds, arch, queries, vectors, levels, duration, max_procs=4):
+def run_concurrency_mp(ds, arch, queries, vectors, levels, duration, max_procs=4, factory=Searchers):
     """Like query.run_concurrency, but spread over processes so one Python process's GIL
     can't cap throughput (the Qdrant client alone saturated one core at ~600 req/s)."""
     import multiprocessing as mp
@@ -102,7 +102,7 @@ def run_concurrency_mp(ds, arch, queries, vectors, levels, duration, max_procs=4
         per = [c // procs_n + (1 if i < c % procs_n else 0) for i in range(procs_n)]
         out, go = ctx.Queue(), ctx.Event()
         readies = [ctx.Event() for _ in per]
-        ps = [ctx.Process(target=_client_proc, args=(ds, arch, items, vectors, n, duration, r, go, out))
+        ps = [ctx.Process(target=_client_proc, args=(ds, arch, items, vectors, n, duration, r, go, out, factory))
               for n, r in zip(per, readies)]
         for p in ps: p.start()
         for r in readies: r.wait(120)
