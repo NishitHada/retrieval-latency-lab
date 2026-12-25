@@ -1,7 +1,6 @@
-"""Freshness chart for post 3: median time from a document entering the pipeline to being searchable.
+"""Freshness chart for post 6: median time from a document entering the pipeline to being searchable.
 
-    cd ~/claude_code/retrieval-latency-lab && uv run --with matplotlib python \
-        ~/claude_code/linkedin-posts/search-and-retrieval-engineering/03-searchable-is-harder-than-indexed/make_freshness_chart.py
+    uv run --with matplotlib python posts/make_freshness_chart.py
 """
 import json
 from pathlib import Path
@@ -9,7 +8,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, NullLocator
 
-R = Path.home() / "claude_code/retrieval-latency-lab/results"
+R = Path(__file__).resolve().parents[1] / "results"
 OUT = Path(__file__).with_name("freshness-backlog.png")
 BLUE, ORANGE, TEXT, MUTED, GRID = "#257de0", "#f47230", "#1f2328", "#6b7280", "#e5e7eb"
 plt.rcParams["font.family"] = "Helvetica Neue"

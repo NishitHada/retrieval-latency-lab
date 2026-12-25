@@ -20,7 +20,7 @@ Why? My hybrid used Reciprocal Rank Fusion, which gives keyword and vector resul
 
 Tuning the weights helped. On science, tuned hybrid reached 0.729, though I picked the weight on the same queries I scored, so that's promising, not proven. On finance it only brought hybrid back level with vector search.
 
-Then I found a gap in my own benchmark. Both datasets are mostly natural-language questions. Real users also search for exact codes: SKUs, error codes, form numbers.
+Then I found a gap in my own benchmark. Both datasets are mostly full sentences. Real users also search for exact codes: SKUs, error codes, form numbers.
 
 So I searched for 300 identifier-like tokens per dataset, each appearing in exactly one document. Right document in the top 10, with a large embedding model (finance / science):
 → Keyword: 81% / 97%
@@ -32,7 +32,7 @@ The weights that were best for questions made hybrid almost as blind to codes as
 
 My takeaway: hybrid search is a hypothesis, not a default. Build labelled queries from your own users, including exact lookups, and measure.
 
-Part 1 of 4. Next: where the time actually goes in a RAG pipeline.
+Part 1 of 9. Next: does a bigger model or a reranker fix it?
 
 Has hybrid search beaten vector-only on your data, or did you add it because everyone said to?
 

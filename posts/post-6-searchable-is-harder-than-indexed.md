@@ -34,7 +34,7 @@ Write acknowledged ≠ searchable ≠ fresh. Improving one doesn't guarantee the
 
 Caveats: one worker, one workload, laptops. This isn't a ranking of Elasticsearch against Qdrant. It's a queueing lesson worth learning before you tune refresh settings.
 
-Part 3 of 4. Next: what I would actually deploy.
+Part 6 of 9. Next: can Postgres do all of this on its own?
 
 How do you measure freshness: at the write, or from the moment the source changes?
 

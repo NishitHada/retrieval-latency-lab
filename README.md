@@ -41,6 +41,18 @@ BEIR datasets: SciFact (5K docs, scientific claims) and FiQA (57K docs, financia
 - **Freshness.** With the default 1 s refresh, new documents were searchable in Qdrant at p50 78 ms
   and in Elasticsearch at 604 ms. `refresh=wait_for` on every write made the single worker fall
   behind at 5 docs/s (p50 65 s).
+- **Postgres can be the one engine, with the right extension.** On FiQA, pgvector matched Elasticsearch
+  and Qdrant on vector search (nDCG@10 0.398 vs 0.388 / 0.393, about 585 QPS). Built-in full-text
+  search was the weak part (0.184 vs 0.248 for BM25, 47 vs about 690 QPS); the pg_search extension's
+  BM25 closed most of the gap (0.243, 600 QPS). Hybrid was still below vector-only on FiQA.
+- **pgvector filters lose results at the default settings.** A filter keeping 10% of documents
+  returned 3.9 of 10 results, 1% returned 0.3. Iterative scans or a partial index per filter value
+  returned all 10. A B-tree on the filter column only helped at 1%, and stopped helping once Postgres
+  switched to a generic plan for the prepared statement.
+- **Fuzzy matching is a trade.** One typo per query cost vector search 0.060 nDCG on FiQA and BM25
+  0.038; with `fuzziness: AUTO` BM25 lost almost nothing, and mistyped codes went from 7% to 44% in
+  the top 10. But correctly typed codes fell from 81% to 59%, clean questions lost 0.053 nDCG, and
+  latency nearly doubled: near misses outrank the exact code (`1099-S` returns `1099-B`).
 
 Full results:
 
@@ -55,7 +67,9 @@ Full results:
 | [`results/HARDWARE.md`](results/HARDWARE.md) | M1 (CPU) vs RTX 3060 laptop (CUDA), stage by stage |
 | [`results/rtx3060/`](results/rtx3060) | The RTX 3060 run's raw results and reports |
 | [`results/EXACT_MATCH.md`](results/EXACT_MATCH.md) | Exact-identifier tests: known-item code lookups and identifier queries |
-| [`posts/`](posts) | LinkedIn series (four posts, `post-1` to `post-4`) and the scripts behind their charts |
+| [`results/POSTGRES.md`](results/POSTGRES.md) | Postgres (pgvector, built-in full-text, pg_search BM25): quality, load, filters, index settings, freshness |
+| [`results/FUZZY.md`](results/FUZZY.md) | Fuzzy keyword matching on clean, mistyped and exact-code queries |
+| [`posts/`](posts) | LinkedIn series (nine posts, `post-1` to `post-9`) and the scripts behind their charts |
 
 The "chat estimate" columns in the reports are the latency estimates an AI assistant gave before
 any of this was measured; they are kept for comparison.
@@ -153,6 +167,11 @@ uv run python -m bench.model_report                         # -> results/MODELS.
 uv run python -m bench.significance --dataset fiqa --models bge-small-en-v1.5,e5-large-v2   # bootstrap CIs
 uv run python -m bench.exact_match --dataset fiqa --models bge-small-en-v1.5,bge-large-en-v1.5   # exact codes
 uv run python -m bench.exact_match_report                   # -> results/EXACT_MATCH.md
+uv run python -m bench.fuzzy --dataset fiqa                 # fuzziness off / 1 / AUTO
+uv run python -m bench.fuzzy_report                         # -> results/FUZZY.md
+uv run python -m bench.pg load --dataset fiqa               # load Postgres; PG_ENGINE=paradedb for ParadeDB
+uv run python -m bench.pg_query --dataset fiqa              # also pg_exact, pg_filter, pg_filter_fixes, pg_vector_tuning, pg_freshness
+uv run python -m bench.pg_report                            # -> results/POSTGRES.md
 ```
 
 The bigger models are downloaded the same way as in `run.sh` (from `BAAI/bge-*-en-v1.5` and

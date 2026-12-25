@@ -9,12 +9,12 @@ Ingestion, 63,725 chunks of financial Q&A, small embedding model:
 → Elasticsearch bulk load: 20 s
 → Qdrant load and index build: 43 s
 
-Embedding was 95% of ingestion time. On the GPU it was still 74%.
+Embedding was 95% of ingestion time. On the GPU it was still 74%. A 10x bigger model took 2 h 16 min on the M1's own GPU and 34 min on the RTX 3060, while Qdrant loaded and indexed the result in under 2 minutes.
 
 One query, median:
 → Search: 5–8 ms
 → Embedding the query, small model: 15 ms on CPU, 18 ms on the GPU
-→ Embedding the query, large model: 107 ms on CPU, 12 ms on the GPU
+→ Embedding the query, large model: 107 ms on CPU, 54 ms on the M1's GPU, 12 ms on the RTX 3060
 → Reranking 50 candidates: 1.3 s on CPU, 166 ms on the GPU
 
 Three things stood out:
@@ -32,7 +32,7 @@ What I'd take from this:
 
 Caveats: two laptops, two public datasets, one off-the-shelf reranker. A server GPU or a hosted embedding API changes the absolute numbers. The question stays the same: where does your time actually go?
 
-Part 2 of 4. Next: why making a document searchable is harder than indexing it.
+Part 4 of 9. Next: why a second search engine gave me less capacity, not more.
 
 Have you measured how long your pipeline spends in search versus everything around it?
 

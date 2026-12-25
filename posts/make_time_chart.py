@@ -1,7 +1,6 @@
-"""Chart for post 2: time per stage on the M1 (models on CPU) vs the RTX 3060 laptop (models on GPU).
+"""Chart for post 4: time per stage on the M1 (models on CPU) vs the RTX 3060 laptop (models on GPU).
 
-    cd ~/claude_code/retrieval-latency-lab && uv run --with matplotlib python \
-        ~/claude_code/linkedin-posts/search-and-retrieval-engineering/02-where-the-time-goes/make_time_chart.py
+    uv run --with matplotlib python posts/make_time_chart.py
 """
 import json
 from pathlib import Path
@@ -9,7 +8,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, NullLocator
 
-R = Path.home() / "claude_code/retrieval-latency-lab/results"
+R = Path(__file__).resolve().parents[1] / "results"
 OUT = Path(__file__).with_name("where-the-time-goes-two-machines.png")
 BLUE, ORANGE, TEXT, MUTED, GRID = "#257de0", "#f47230", "#1f2328", "#6b7280", "#e5e7eb"
 plt.rcParams["font.family"] = "Helvetica Neue"
